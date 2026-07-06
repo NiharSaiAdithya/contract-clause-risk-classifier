@@ -1,0 +1,12 @@
+.git
+.claude
+backend/.venv
+backend/__pycache__
+backend/**/__pycache__
+backend/tests/__pycache__
+frontend/node_modules
+frontend/dist
+ml/data
+ml/models
+ml/notebooks
+*.pyc

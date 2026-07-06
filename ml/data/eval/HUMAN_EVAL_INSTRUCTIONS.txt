@@ -1,0 +1,15 @@
+Human-eval rating instructions
+===============================
+
+IMPORTANT: this does NOT require legal training. You are judging TEXTUAL/TOPICAL plausibility --
+"do these highlighted words relate to this clause type?" -- not legal soundness or correctness of
+the risk judgment. See CATEGORY_GUIDE.md in this same folder for a plain-English description of
+each of the 26 categories and the kind of words you'd expect to see highlighted for each one, so
+you don't need outside legal knowledge to do this.
+
+1. Copy human_eval_template.csv to human_eval_rater_<your_name>.csv (e.g. human_eval_rater_adithya.csv) in this same folder -- one copy per rater.
+2. For each row, read the clause text, the predicted clause type, and the top_contributing_tokens column (the words SHAP found most responsible for that prediction, with their signed contribution -- positive pushes toward the predicted label, negative pushes away).
+3. Look up the predicted_label (or true_label) in CATEGORY_GUIDE.md's table -- it tells you what kind of words to expect. Compare that against top_contributing_tokens.
+4. Fill in plausibility_1_5: how plausible is it that these highlighted words explain the prediction, on a scale of 1 (nonsensical) to 5 (exactly the words a person would point to)? Rate this even when `correct` is False -- a wrong prediction can still have a plausible-looking explanation, which is itself worth recording.
+5. Optionally add free-text notes for anything that stood out.
+6. Run `python ml/scripts/analyze_human_eval.py` once at least one rater file is filled in -- it reports descriptive stats always, and adds inter-rater agreement automatically once 2+ rater files exist.

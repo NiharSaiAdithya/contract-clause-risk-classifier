@@ -1,0 +1,21 @@
+# Slimmer requirements for the deployed API container -- excludes packages only needed for local
+# ML development, not for serving the app: jupyter/nbconvert/ipykernel (notebook execution),
+# datasets/accelerate (training-time only, not used by any backend/app/ code), pytest/httpx (test
+# suite only). See backend/requirements.txt for the full local-dev set. Keep both in sync for any
+# shared package version constraints.
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+psycopg2-binary
+pydantic-settings
+python-multipart
+pymupdf
+python-docx
+pytesseract
+transformers
+torch
+shap
+fpdf2
+groq
+python-dotenv

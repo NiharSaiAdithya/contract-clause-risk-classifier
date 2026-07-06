@@ -1,0 +1,171 @@
+{
+  "Affiliate License-Licensee": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1-score": 0.5,
+    "support": 20
+  },
+  "Anti-Assignment": {
+    "precision": 0.92,
+    "recall": 0.9,
+    "f1-score": 0.91,
+    "support": 114
+  },
+  "Audit Rights": {
+    "precision": 0.95,
+    "recall": 0.98,
+    "f1-score": 0.97,
+    "support": 121
+  },
+  "Auto-Renewal": {
+    "precision": 0.95,
+    "recall": 0.97,
+    "f1-score": 0.96,
+    "support": 39
+  },
+  "Change Of Control": {
+    "precision": 0.82,
+    "recall": 0.86,
+    "f1-score": 0.84,
+    "support": 42
+  },
+  "Competitive Restriction Exception": {
+    "precision": 0.6,
+    "recall": 0.65,
+    "f1-score": 0.62,
+    "support": 23
+  },
+  "Covenant Not To Sue": {
+    "precision": 0.97,
+    "recall": 0.97,
+    "f1-score": 0.97,
+    "support": 31
+  },
+  "Exclusivity": {
+    "precision": 0.74,
+    "recall": 0.7,
+    "f1-score": 0.72,
+    "support": 64
+  },
+  "Governing Law": {
+    "precision": 0.99,
+    "recall": 1.0,
+    "f1-score": 0.99,
+    "support": 89
+  },
+  "Insurance": {
+    "precision": 0.97,
+    "recall": 0.97,
+    "f1-score": 0.97,
+    "support": 105
+  },
+  "Ip Ownership Assignment": {
+    "precision": 0.83,
+    "recall": 0.95,
+    "f1-score": 0.89,
+    "support": 57
+  },
+  "Irrevocable Or Perpetual License": {
+    "precision": 0.71,
+    "recall": 0.96,
+    "f1-score": 0.81,
+    "support": 23
+  },
+  "Joint Ip Ownership": {
+    "precision": 0.94,
+    "recall": 0.75,
+    "f1-score": 0.83,
+    "support": 20
+  },
+  "License Grant": {
+    "precision": 0.76,
+    "recall": 0.69,
+    "f1-score": 0.72,
+    "support": 72
+  },
+  "Limitation of Liability": {
+    "precision": 0.98,
+    "recall": 0.98,
+    "f1-score": 0.98,
+    "support": 124
+  },
+  "Liquidated Damages": {
+    "precision": 0.7,
+    "recall": 0.7,
+    "f1-score": 0.7,
+    "support": 23
+  },
+  "Minimum Commitment": {
+    "precision": 0.93,
+    "recall": 0.89,
+    "f1-score": 0.91,
+    "support": 75
+  },
+  "Non-Compete": {
+    "precision": 0.78,
+    "recall": 0.81,
+    "f1-score": 0.8,
+    "support": 43
+  },
+  "Non-Transferable License": {
+    "precision": 0.73,
+    "recall": 0.76,
+    "f1-score": 0.74,
+    "support": 46
+  },
+  "Other": {
+    "precision": 0.95,
+    "recall": 0.72,
+    "f1-score": 0.82,
+    "support": 58
+  },
+  "Post-Termination Services": {
+    "precision": 0.91,
+    "recall": 0.8,
+    "f1-score": 0.85,
+    "support": 76
+  },
+  "Revenue/Profit Sharing": {
+    "precision": 0.94,
+    "recall": 0.96,
+    "f1-score": 0.95,
+    "support": 77
+  },
+  "Rofr/Rofo/Rofn": {
+    "precision": 0.91,
+    "recall": 0.94,
+    "f1-score": 0.93,
+    "support": 67
+  },
+  "Termination": {
+    "precision": 0.9,
+    "recall": 1.0,
+    "f1-score": 0.95,
+    "support": 43
+  },
+  "Volume Restriction": {
+    "precision": 0.83,
+    "recall": 0.88,
+    "f1-score": 0.85,
+    "support": 33
+  },
+  "Warranty Duration": {
+    "precision": 0.91,
+    "recall": 0.94,
+    "f1-score": 0.93,
+    "support": 33
+  },
+  "accuracy": 0.886,
+  "macro avg": {
+    "precision": 0.8507692307692308,
+    "recall": 0.855,
+    "f1-score": 0.8503846153846154,
+    "support": 1518
+  },
+  "weighted avg": {
+    "precision": 0.8879380764163372,
+    "recall": 0.8849736495388668,
+    "f1-score": 0.8850592885375494,
+    "support": 1518
+  }
+}

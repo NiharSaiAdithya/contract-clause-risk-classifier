@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword123}
+      POSTGRES_DB: contract_risk
+    volumes:
+      # postgres:18's image changed convention -- the mount point is the parent directory now
+      # (it manages a major-version-specific subdirectory itself, for pg_upgrade compatibility),
+      # not /var/lib/postgresql/data directly like older postgres images expected.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No host port mapping -- only the backend container needs to reach this, over the internal
+    # docker network (hostname "db"). The native Postgres install used for local (non-Docker) dev
+    # already owns port 5432 on the host, so exposing it here would just conflict with that.
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD:-devpassword123}@db:5432/contract_risk
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Bind-mount source so uvicorn's --reload actually reloads on host edits -- without this,
+      # the container only ever sees whatever was copied in at image build time, defeating the
+      # point of a dev-oriented setup.
+      - ./backend:/app/backend
+      - ./ml/scripts:/app/ml/scripts
+      # Model files are gitignored (too large for source control) and not baked into the image --
+      # mount them from the host so whatever's already at ml/models/ (from a Colab notebook
+      # download, see README) is what the container serves, without needing an image rebuild
+      # every time the model changes.
+      - ./ml/models:/app/ml/models
+      - ./ml/data:/app/ml/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      # Bind-mount source so Vite's dev server hot-reloads on host edits. The anonymous
+      # node_modules volume takes precedence over the bind mount for that one subdirectory,
+      # preserving the container's own `npm install` (built for Linux) instead of shadowing it
+      # with the host's node_modules (built for Windows, or possibly absent entirely).
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
