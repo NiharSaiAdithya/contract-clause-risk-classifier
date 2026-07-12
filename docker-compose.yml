@@ -47,6 +47,12 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      # Defaults to the normal same-machine setup. Override when exposing the frontend through a
+      # tunnel (e.g. a Cloudflare quick tunnel for an on-demand live demo -- see README) so the
+      # browser JS calls the backend's own public tunnel URL instead of "localhost", which would
+      # otherwise resolve to the *visitor's* machine, not this one.
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
     ports:
       - "5173:5173"
     volumes:

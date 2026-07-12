@@ -11,6 +11,7 @@ from ..models.document import DocumentStatus
 from ..seed import seed_dev_user
 from ..services.clause_splitter import split_clauses
 from ..services.comparison import compare_documents
+from ..services.document_summary import generate_document_summary
 from ..services.explain import explain_clause
 from ..services.parsing import extract_text
 from ..services.pdf_report import build_report_pdf
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/documents", tags=["documents"])
 
 STORAGE_DIR = Path(__file__).resolve().parents[2] / "storage" / "uploads"
 ALLOWED_FORMATS = {"pdf", "docx"}
+MAX_UPLOAD_SIZE = 20 * 1024 * 1024  # 20MB -- generous for a contract, even a scanned one
 
 
 @router.get("")
@@ -43,10 +45,18 @@ async def upload_document(file: UploadFile, db: Session = Depends(get_db)):
     if original_format not in ALLOWED_FORMATS:
         raise HTTPException(400, f"Unsupported file type: {original_format}")
 
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            400,
+            f"File too large: {len(data) / (1024 * 1024):.1f}MB "
+            f"(max {MAX_UPLOAD_SIZE // (1024 * 1024)}MB)",
+        )
+
     STORAGE_DIR.mkdir(parents=True, exist_ok=True)
     stored_name = f"{uuid.uuid4()}_{file.filename}"
     stored_path = STORAGE_DIR / stored_name
-    stored_path.write_bytes(await file.read())
+    stored_path.write_bytes(data)
 
     owner_id = seed_dev_user(db)
     document = Document(
@@ -97,6 +107,7 @@ def list_clauses(document_id: int, db: Session = Depends(get_db)):
     return {
         "document_id": document_id,
         "status": document.status,
+        "summary": document.summary,
         "clauses": [_serialize_clause(c) for c in clauses],
     }
 
@@ -152,6 +163,7 @@ def classify_document(document_id: int, db: Session = Depends(get_db)):
     )
 
     results = []
+    summary_input = []
     for clause in clauses:
         # Idempotent: wipe any prior classification/risk/shap for this clause before recreating.
         existing = db.query(Classification).filter_by(clause_id=clause.id).first()
@@ -209,8 +221,23 @@ def classify_document(document_id: int, db: Session = Depends(get_db)):
                 "risk_level": explanation.risk_level,
             }
         )
+        summary_input.append(
+            {
+                "clause_type": explanation.clause_type,
+                "risk_level": explanation.risk_level,
+                "risk_rationale": explanation.risk_reason,
+            }
+        )
 
-    return {"document_id": document_id, "clause_count": len(results), "results": results}
+    document.summary = generate_document_summary(summary_input)
+    db.commit()
+
+    return {
+        "document_id": document_id,
+        "clause_count": len(results),
+        "results": results,
+        "summary": document.summary,
+    }
 
 
 def _classified_clause_data(db: Session, document_id: int) -> list[dict]:

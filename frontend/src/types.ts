@@ -32,6 +32,7 @@ export interface ClauseData {
 export interface ClausesResponse {
   document_id: number;
   status: string;
+  summary: string | null;
   clauses: ClauseData[];
 }
 

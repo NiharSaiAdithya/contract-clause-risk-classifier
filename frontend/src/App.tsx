@@ -8,6 +8,7 @@ import {
   uploadDocument,
 } from "./api";
 import { SummaryBar } from "./components/SummaryBar";
+import { RiskSummary } from "./components/RiskSummary";
 import { ClauseList } from "./components/ClauseList";
 import { UploadPanel } from "./components/UploadPanel";
 import { DocumentList } from "./components/DocumentList";
@@ -29,6 +30,7 @@ function App() {
   const [documentId, setDocumentId] = useState<number | null>(null);
   const [clauseCount, setClauseCount] = useState<number | null>(null);
   const [clauses, setClauses] = useState<ClauseData[]>([]);
+  const [summary, setSummary] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
   const [compareResult, setCompareResult] = useState<CompareResponse | null>(null);
@@ -50,6 +52,7 @@ function App() {
     setDocumentId(null);
     setClauseCount(null);
     setClauses([]);
+    setSummary(null);
     setError(null);
     setCompareResult(null);
   };
@@ -77,6 +80,7 @@ function App() {
       await classifyDocument(documentId);
       const result = await getClauses(documentId);
       setClauses(result.clauses);
+      setSummary(result.summary);
       setStage("dashboard");
       refreshDocuments();
     } catch (err) {
@@ -145,6 +149,7 @@ function App() {
 
       {stage === "dashboard" && (
         <>
+          <RiskSummary summary={summary} />
           <SummaryBar clauses={clauses} />
           {documentId !== null && (
             <a className="primary-button export-link" href={reportDownloadUrl(documentId)}>

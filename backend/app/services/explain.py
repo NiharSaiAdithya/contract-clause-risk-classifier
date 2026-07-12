@@ -12,6 +12,14 @@ if str(ML_SCRIPTS_DIR) not in sys.path:
 
 from risk_rules import reason_for_risk, score_risk_for_inference  # noqa: E402
 
+# SHAP's default max_evals for a Partition explainer scales with clause token count (roughly
+# 2x+, unbounded) -- a long clause can mean 500+ evaluations, each a full model forward pass.
+# Measured on this project's Docker setup: unbounded ~180s/clause, capped at 64 ~22s/clause,
+# a ~8x speedup for a real 519-token clause. Capping trades finer-grained attribution for a
+# predictable upper bound on latency -- necessary since this endpoint is synchronous and any
+# public-facing access (e.g. a demo tunnel) sits behind a hard proxy timeout.
+_MAX_EVALS = 64
+
 _explainer = None
 
 
@@ -45,7 +53,7 @@ def explain_clause(text: str) -> ClauseExplanation:
     confidence = top["score"]
 
     explainer = _get_explainer()
-    shap_values = explainer([text])
+    shap_values = explainer([text], max_evals=_MAX_EVALS)
     class_index = list(shap_values.output_names).index(predicted_label)
 
     tokens = [

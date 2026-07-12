@@ -19,6 +19,7 @@
   cursor: pointer;
   border-radius: 6px;
   border: 1px solid var(--accent-border);
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .reset-button {
@@ -27,11 +28,24 @@
   padding: 6px 12px;
 }
 
+.reset-button:hover {
+  background: var(--accent-bg);
+}
+
 .primary-button {
   background: var(--accent);
   color: white;
   padding: 10px 18px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.primary-button:hover {
+  background: var(--text-h);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .upload-panel {
@@ -39,9 +53,15 @@
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
-  padding: 24px;
+  padding: 32px 24px;
   border: 1px dashed var(--border);
   border-radius: 8px;
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+
+.upload-panel:has(input:focus-visible) {
+  border-color: var(--accent);
 }
 
 .upload-hint {
@@ -62,7 +82,30 @@
 }
 
 .error-text {
-  color: #dc2626;
+  color: var(--risk-high);
+}
+
+.risk-summary {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.risk-summary-heading {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.risk-summary-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 0;
 }
 
 .summary-bar {
@@ -84,6 +127,12 @@
   border-radius: 8px;
   overflow: hidden;
   text-align: left;
+  background: var(--surface);
+  transition: box-shadow 0.15s ease;
+}
+
+.clause-card:hover {
+  box-shadow: var(--shadow);
 }
 
 .clause-card-header {
@@ -101,18 +150,23 @@
 }
 
 .clause-type {
-  font-weight: 600;
+  font-weight: 700;
   flex: 1;
 }
 
 .clause-confidence {
   font-size: 13px;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
 .expand-icon {
-  font-size: 12px;
-  color: var(--text);
+  display: inline-flex;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.expand-icon.is-expanded {
+  transform: rotate(180deg);
 }
 
 .risk-badge {
@@ -121,26 +175,27 @@
   padding: 3px 10px;
   border-radius: 999px;
   letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 
 .risk-high {
-  background: rgba(220, 38, 38, 0.15);
-  color: #dc2626;
+  background: var(--risk-high-bg);
+  color: var(--risk-high);
 }
 
 .risk-medium {
-  background: rgba(217, 119, 6, 0.15);
-  color: #d97706;
+  background: var(--risk-medium-bg);
+  color: var(--risk-medium);
 }
 
 .risk-low {
-  background: rgba(22, 163, 74, 0.15);
-  color: #16a34a;
+  background: var(--risk-low-bg);
+  color: var(--risk-low);
 }
 
 .risk-none {
-  background: rgba(107, 114, 128, 0.15);
-  color: #6b7280;
+  background: var(--risk-none-bg);
+  color: var(--risk-none);
 }
 
 .explanation-panel {
@@ -177,6 +232,22 @@
   color: var(--text);
 }
 
+.low-confidence-flag {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--risk-medium);
+}
+
+.low-confidence-note {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--risk-medium);
+  background: var(--risk-medium-bg);
+  border-radius: 6px;
+}
+
 .export-link {
   display: inline-block;
   text-decoration: none;
@@ -202,6 +273,21 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.document-list-item label:hover {
+  background: var(--accent-bg);
+}
+
+.document-list-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--accent);
 }
 
 .comparison-view {
@@ -223,5 +309,5 @@
 }
 
 .risk-changed-row {
-  background: rgba(217, 119, 6, 0.08);
+  background: var(--risk-medium-bg);
 }

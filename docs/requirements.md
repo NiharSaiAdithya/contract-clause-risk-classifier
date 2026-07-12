@@ -1,12 +1,17 @@
-# Requirements & Scope — Weeks 1-2
+# Requirements & Scope
+
+*Originally drafted Weeks 1-2; updated Week 20 to reflect the system as actually built through
+Week 19 — see `docs/evaluation.md` for model metrics/baselines and `docs/testing.md`/`README.md`
+for the test suite and Docker Compose setup added in Weeks 18-19.*
 
 ## Problem
 Reviewing contracts manually is slow and requires legal expertise most people don't have.
 "Chat with your contract" tools answer questions but give no reliable signal about which
 specific clauses are unusual or risky, and their explanations amount to "here's the paragraph
 I found" rather than "here's why this specific wording is a problem." This system classifies
-each clause by type and risk level, and highlights the words that drove that judgment using
-the same model that made the decision.
+each clause by type and risk level, highlights the words that drove that judgment using the
+same model that made the decision, and generates an actionable recommendation for what to do
+about it.
 
 ## In scope
 - Upload a contract (PDF/DOCX, plain text or scanned)
@@ -14,6 +19,8 @@ the same model that made the decision.
 - Classify each clause by type (fixed shortlist, see below)
 - Score each clause's risk level relative to standard/typical wording for that type
 - Explain the decision via SHAP per-word attribution
+- Generate a short actionable recommendation per clause via LLM (Groq), grounded in the
+  rule-derived risk reason — added Weeks 16-17 as a paper-strengthening addition
 - Dashboard: color-coded clauses, expandable explanations, summary report
 - Document comparison: diff two contracts clause-by-clause
 - Export a summary report (PDF)
@@ -46,16 +53,21 @@ Employees, Non-Disparagement, Price Restrictions, Affiliate License-Licensor, Un
 Can-Eat-License, Source Code Escrow, Third Party Beneficiary) are used only as negative "Other"
 training examples, not as their own class — too little data to train reliably.
 
-## Wireframe notes — Clause Dashboard (Weeks 10-11 build target)
+## Wireframe notes — Clause Dashboard (built Weeks 10-11, expanded Weeks 16-17)
 ```
 ┌─────────────────────────────────────────────────────────┐
 │ [Upload Contract]                    Doc: acme_msa.pdf   │
 ├─────────────────────────────────────────────────────────┤
 │ Summary: 14 clauses | 2 high risk | 4 medium | 8 low     │
 ├─────────────────────────────────────────────────────────┤
-│ ● Termination            [HIGH RISK]         ▼ expand    │
+│ ● Termination            [HIGH RISK]         ▲ expanded  │
 │   "...may terminate immediately without notice..."       │
 │   highlighted: immediately, without, notice              │
+│   Why: Termination right exists with explicit 'without   │
+│   notice' language -- no warning period before            │
+│   termination.                                            │
+│   Recommendation: Negotiate a minimum notice period or    │
+│   cure provision before signing.                          │
 │                                                            │
 │ ● Auto-Renewal           [LOW RISK]          ▼ expand    │
 │   "...renews annually with 60 days written notice..."    │
@@ -65,10 +77,12 @@ training examples, not as their own class — too little data to train reliably.
 │ [Export PDF Report]        [Compare with another doc]    │
 └─────────────────────────────────────────────────────────┘
 ```
-Clicking "expand" reveals the SHAP-highlighted clause text plus the rationale
-(rule that fired, e.g. "no notice period specified").
+Clicking "expand" reveals the SHAP-highlighted clause text, the rule-derived reason ("Why:"), and
+an LLM-generated recommendation grounded in that reason — never fabricated for categories with no
+bespoke rule (those get an honest "review manually" recommendation instead of invented specifics).
 
 ## DB schema (see backend/app/models/)
 `users`, `documents`, `clause_types`, `clauses`, `classifications`, `risk_labels`,
-`shap_explanations`. No vector DB / embeddings — not needed for the core product
-(only relevant if RAG-QA is added later as a bonus).
+`shap_explanations`. `risk_labels` carries both `rationale` (the rule-derived "Why") and
+`recommendation` (the LLM-generated suggestion) alongside `risk_level`. No vector DB / embeddings —
+not needed for the core product (only relevant if RAG-QA is added later as a bonus).
