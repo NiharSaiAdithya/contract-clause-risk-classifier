@@ -13,6 +13,7 @@ import { ClauseList } from "./components/ClauseList";
 import { UploadPanel } from "./components/UploadPanel";
 import { DocumentList } from "./components/DocumentList";
 import { ComparisonView } from "./components/ComparisonView";
+import { ThemeToggle, type Theme } from "./components/ThemeToggle";
 import type { ClauseData, CompareResponse, DocumentSummary } from "./types";
 import "./App.css";
 
@@ -25,7 +26,16 @@ type Stage =
   | "error"
   | "comparing";
 
+const THEME_STORAGE_KEY = "theme";
+
+function getInitialTheme(): Theme {
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  if (stored === "light" || stored === "dark") return stored;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [stage, setStage] = useState<Stage>("idle");
   const [documentId, setDocumentId] = useState<number | null>(null);
   const [clauseCount, setClauseCount] = useState<number | null>(null);
@@ -46,6 +56,11 @@ function App() {
   useEffect(() => {
     refreshDocuments();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
 
   const reset = () => {
     setStage("idle");
@@ -104,11 +119,17 @@ function App() {
     <div className="app-shell">
       <header className="app-header">
         <h1>Contract Clause Risk Classifier</h1>
-        {stage !== "idle" && (
-          <button className="reset-button" onClick={reset}>
-            Start over
-          </button>
-        )}
+        <div className="app-header-actions">
+          {stage !== "idle" && (
+            <button className="reset-button" onClick={reset}>
+              Start over
+            </button>
+          )}
+          <ThemeToggle
+            theme={theme}
+            onToggle={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          />
+        </div>
       </header>
 
       {stage === "idle" && (
